@@ -10,7 +10,6 @@ export default {
               <th>ID</th>
               <th>Username</th>
               <th>Email</th>
-              <th>Qualification</th>
               <th>Date of Birth</th>
               <th>Roles</th>
               <th>Action</th>
@@ -21,7 +20,6 @@ export default {
               <td>{{ user.id }}</td>
               <td>{{ user.username }}</td>
               <td>{{ user.email }}</td>
-              <td>{{ user.qualification }}</td>
               <td>{{ user.dob }}</td>
               <td>{{ user.roles.join(', ') }}</td>
               <td>

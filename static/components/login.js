@@ -3,7 +3,7 @@ export default {
       <div>
         <!-- Top Navbar -->
         <nav class="navbar navbar-light bg-white px-4 fixed-top shadow-sm">
-          <span class="navbar-brand fw-bold" style="color: #667eea;">
+          <span class="navbar-brand fw-bold" style="color: #3B82F6;">
             ParkMaster
           </span>
           <router-link to="/login" class="btn btn-link">Login</router-link>
@@ -13,14 +13,14 @@ export default {
         <div id="carouselExampleCaptions" class="carousel slide" data-bs-ride="carousel" style="height: 100vh; margin-top: 56px;">
           <div class="carousel-inner h-100">
             <div class="carousel-item active h-100">
-              <div class="d-block w-100 h-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+              <div class="d-block w-100 h-100" style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);"></div>
               <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-4 rounded">
                 <h5 class="fw-bold">Smart Parking Solutions</h5>
                 <p>Reserve your parking spot in advance and save time</p>
               </div>
             </div>
             <div class="carousel-item h-100">
-              <div class="d-block w-100 h-100" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+              <div class="d-block w-100 h-100" style="background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);"></div>
               <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-4 rounded">
                 <h5 class="fw-bold">Track Your Parking</h5>
                 <p>Monitor your parking history and expenses easily</p>
@@ -78,7 +78,7 @@ export default {
               </div>
   
               <div class="d-grid mb-3">
-                <button class="btn btn-primary py-2" @click="loginUser" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                <button class="btn btn-primary py-2" @click="loginUser" style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); border: none;">
                   <strong>Login</strong>
                 </button> 
               </div>

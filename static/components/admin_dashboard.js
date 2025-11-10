@@ -22,7 +22,7 @@ export default {
 
           <div v-for="lot in parkingLots" :key="lot.id" class="col-md-6 col-lg-4 mb-4">
             <div class="card h-100 shadow-sm border-0" :data-testid="'parking-lot-card-' + lot.id">
-              <div class="card-header text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+              <div class="card-header text-white" style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);">
                 <h5 class="mb-0 fw-bold">{{ lot.prime_location_name }}</h5>
               </div>
               <div class="card-body">
@@ -63,7 +63,7 @@ export default {
         <div class="modal fade" id="lotModal" tabindex="-1">
           <div class="modal-dialog">
             <div class="modal-content">
-              <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+              <div class="modal-header" style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);">
                 <h5 class="modal-title text-white">{{ isEditMode ? 'Edit Parking Lot' : 'Create Parking Lot' }}</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
               </div>

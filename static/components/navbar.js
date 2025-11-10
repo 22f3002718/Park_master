@@ -1,6 +1,6 @@
 export default {
   template: `
-    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);">
       <div class="container-fluid">
         <router-link to="/" class="navbar-brand fw-bold text-white d-flex align-items-center">
           ParkMaster

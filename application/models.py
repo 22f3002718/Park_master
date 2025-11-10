@@ -10,7 +10,6 @@ class User(db.Model, UserMixin):
     password = db.Column(db.String(255), nullable=False)
     username = db.Column(db.String(100), unique=True, nullable=False)
     dob = db.Column(db.Date)
-    qualification = db.Column(db.String(100))
     fs_uniquifier = db.Column(db.String, unique=True, nullable=True)
     active = db.Column(db.Boolean, nullable=False)
     roles = db.relationship('Role', backref='bearer', secondary='user_roles')

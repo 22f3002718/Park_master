@@ -2,7 +2,6 @@ import home from './components/home.js'
 import login from './components/login.js'
 import register from './components/register.js'
 import navbar from './components/navbar.js'
-import footer from './components/footer.js'
 import admindashboard from './components/admin_dashboard.js'
 import userdashboard from './components/user_dashboard.js'
 import adminmanageusers from './components/manage_users_by_admin.js'
@@ -36,7 +35,6 @@ const app = new Vue({
     <div class="container-fluid p-0">
       <nav-bar v-if="!hideNavAndFooter"></nav-bar>  
       <router-view></router-view>  
-      <foot v-if="!hideNavAndFooter"></foot>
     </div>
     `,
     data: {
@@ -48,7 +46,6 @@ const app = new Vue({
         }
     },
     components: {
-        "nav-bar": navbar,
-        "foot": footer
+        "nav-bar": navbar
     }
 })

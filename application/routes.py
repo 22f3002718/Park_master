@@ -35,7 +35,6 @@ def user_home():
         "username": user.username,
         "email": user.email,
         "dob": str(user.dob),
-        "qualification": user.qualification,
         "roles": request.user_payload.get('roles', [])
     })
 
@@ -95,7 +94,6 @@ def create_user():
             username=credentials["username"],
             password=generate_password_hash(credentials["password"]),
             dob=dob,
-            qualification=credentials.get("qualification"),
             roles=['user']
         )
         db.session.commit()
@@ -121,7 +119,6 @@ def get_users():
             "id": user.id,
             "username": user.username,
             "email": user.email,
-            "qualification": user.qualification,
             "dob": str(user.dob),
             "roles": [role.name for role in user.roles]
         })
@@ -163,7 +160,6 @@ def search():
             "username": u.username,
             "email": u.email,
             "dob": str(u.dob),
-            "qualification": u.qualification,
             "roles": [r.name for r in u.roles]
         })
 

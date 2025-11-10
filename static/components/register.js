@@ -1,6 +1,6 @@
 export default {
   template: `
-    <div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);">
       <div class="container">
         <div class="row justify-content-center">
           <div class="col-md-6 col-lg-5">
@@ -31,13 +31,8 @@ export default {
                   <input type="date" id="dob" v-model="formData.dob" class="form-control" required>
                 </div>
 
-                <div class="mb-4">
-                  <label for="qualification" class="form-label fw-semibold">Qualification</label>
-                  <input type="text" id="qualification" v-model="formData.qualification" class="form-control" placeholder="e.g., Bachelor's Degree">
-                </div>
-
                 <div class="d-grid mb-3">
-                  <button class="btn btn-primary py-2" @click="registerUser" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                  <button class="btn btn-primary py-2" @click="registerUser" style="background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); border: none;">
                     <strong>Create Account</strong>
                   </button> 
                 </div>
@@ -63,8 +58,7 @@ export default {
         email: "",
         username: "",
         password: "",
-        dob: "",
-        qualification: ""
+        dob: ""
       },
       message: "" 
     };
