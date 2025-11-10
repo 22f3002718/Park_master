@@ -14,3 +14,13 @@ class LocalDevelopmentConfig(Config):  # inheriting the config class
     SECURITY_PASSWORD_SALT="this-is-password-salt" # helps in encrypting / hashing the password  || works as a key for hashing password
     WTF_CSRF_ENABLED= False  # related to the forms info that it is coming from the same application form
     SECURITY_TOKEN_AUTHENTICATION_HEADER = "authentication-token"  # it is a key for authentication token in postman
+    
+    # Google Chat Webhook Configuration
+    GOOGLE_CHAT_WEBHOOK_URL = "https://chat.googleapis.com/v1/spaces/YOUR_SPACE/messages?key=YOUR_KEY&token=YOUR_TOKEN"
+    
+    # Daily Reminder Configuration
+    DAILY_REMINDER_HOUR = 18  # 6 PM
+    DAILY_REMINDER_MINUTE = 0
+    
+    # Days to check for inactivity (send reminder if user hasn't booked in X days)
+    INACTIVITY_DAYS_THRESHOLD = 2
