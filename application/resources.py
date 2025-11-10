@@ -308,6 +308,11 @@ class ReservationApi(Resource):
             available_spot.status = 'reserved'
 
             db.session.commit()
+            
+            # Clear relevant caches
+            cache.delete('parking_lots_all')
+            cache.delete(f'parking_spots_lot_{lot_id}')
+            cache.delete('parking_spots_all')
 
             return {
                 "message": "Parking spot reserved successfully!",
