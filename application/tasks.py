@@ -112,57 +112,100 @@ def monthly_report():
 
 @shared_task(ignore_results=False, name="daily_parking_reminder")
 def daily_parking_reminder():
-    """Send daily reminder to users with active reservations."""
-    webhook_url = "https://chat.googleapis.com/v1/spaces/AAQAXdZyERo/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=zk2_YAZXdNF7LMSQVw9qEI_lQ9TCwqGI8oogz3v-4w8"
-
+    """
+    Send daily reminder to users who:
+    1. Haven't made any reservations in the last X days (configurable)
+    2. Haven't visited/booked parking recently
+    
+    Remind them to book a parking spot if they need one.
+    """
+    from flask import current_app
+    
+    # Get configuration
+    webhook_url = current_app.config.get('GOOGLE_CHAT_WEBHOOK_URL', '')
+    inactivity_threshold = current_app.config.get('INACTIVITY_DAYS_THRESHOLD', 2)
+    
+    # Calculate cutoff date for inactivity
+    cutoff_date = datetime.datetime.now() - datetime.timedelta(days=inactivity_threshold)
+    
     users = User.query.all()
-    for user in users[1:]:  # Skip admin
-        # Find active reservations (reserved or occupied)
-        active_reservations = Reservation.query.filter(
-            Reservation.user_id == user.id,
-            Reservation.status.in_(['reserved', 'occupied'])
-        ).all()
-
-        if not active_reservations:
+    reminders_sent = 0
+    
+    for user in users:
+        # Skip admin users
+        user_roles = [role.name for role in user.roles]
+        if 'admin' in user_roles:
             continue
-
-        reservation_details = []
-        for res in active_reservations:
-            spot = ParkingSpot.query.get(res.spot_id)
-            lot = ParkingLot.query.get(spot.parking_lot_id) if spot else None
-            reservation_details.append(
-                f"- {lot.prime_location_name if lot else 'N/A'} (Spot #{spot.spot_number if spot else 'N/A'}) - Status: {res.status}"
-            )
-
-        reservation_list = "\n".join(reservation_details)
-
+        
+        # Check if user has made any recent reservations
+        recent_reservations = Reservation.query.filter(
+            Reservation.user_id == user.id,
+            Reservation.created_at >= cutoff_date
+        ).count()
+        
+        # If user has recent activity, skip them
+        if recent_reservations > 0:
+            continue
+        
+        # Check if there are available parking lots
+        available_lots = ParkingLot.query.all()
+        if not available_lots:
+            continue
+        
+        # User is inactive - send reminder
+        available_lots_list = []
+        for lot in available_lots[:5]:  # Show max 5 lots
+            available_spots = ParkingSpot.query.filter_by(
+                parking_lot_id=lot.id,
+                status='available'
+            ).count()
+            
+            if available_spots > 0:
+                available_lots_list.append(
+                    f"- {lot.prime_location_name}: {available_spots} spots available @ ₹{lot.price_per_hour}/hour"
+                )
+        
+        if not available_lots_list:
+            continue
+        
+        lots_info = "\n".join(available_lots_list)
+        
         text = f"""Hi {user.username},
 
-You have active parking reservations!
+We noticed you haven't booked a parking spot recently. 
 
-{reservation_list}
+Here are some available parking lots for you:
 
-Don't forget to release your parking spot when you leave."""
+{lots_info}
 
-        try:
-            # Send via Google Chat webhook
-            requests.post(
-                webhook_url,
-                headers={"Content-Type": "application/json"},
-                json={"text": text}
-            )
-        except Exception as e:
-            print(f"Failed to send reminder to {user.username}: {e}")
+Book your spot now through ParkMaster and secure your parking in advance!
 
+Best regards,
+ParkMaster Team"""
+
+        # Send via Google Chat webhook (if configured)
+        if webhook_url and webhook_url != "https://chat.googleapis.com/v1/spaces/YOUR_SPACE/messages?key=YOUR_KEY&token=YOUR_TOKEN":
+            try:
+                response = requests.post(
+                    webhook_url,
+                    headers={"Content-Type": "application/json"},
+                    json={"text": text}
+                )
+                if response.status_code == 200:
+                    reminders_sent += 1
+            except Exception as e:
+                print(f"Failed to send Google Chat reminder to {user.username}: {e}")
+        
         # Also send email
         try:
             send_email(
                 user.email,
-                subject="Daily Parking Reminder - ParkMaster",
+                subject="Daily Parking Reminder - Book Your Spot! 🚗",
                 message=text,
                 content="plain"
             )
+            reminders_sent += 1
         except Exception as e:
             print(f"Failed to send email to {user.username}: {e}")
-
-    return "Daily reminders sent to users with active reservations."
+    
+    return f"Daily reminders sent to {reminders_sent} inactive users."
