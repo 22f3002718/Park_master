@@ -94,8 +94,9 @@ class ParkingLotApi(Resource):
 
             db.session.commit()
             
-            # Clear cache for parking summary
+            # Clear caches
             cache.delete('parking_summary_admin')
+            cache.delete('parking_lots_all')
             
             return {"message": "Parking lot created successfully!"}, 201
 
