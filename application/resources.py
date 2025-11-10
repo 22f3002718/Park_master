@@ -363,6 +363,15 @@ class ReservationApi(Resource):
                     spot.status = 'available'
 
         db.session.commit()
+        
+        # Clear relevant caches
+        cache.delete('parking_lots_all')
+        cache.delete('parking_spots_all')
+        if reservation.spot_id:
+            spot = ParkingSpot.query.get(reservation.spot_id)
+            if spot:
+                cache.delete(f'parking_spots_lot_{spot.parking_lot_id}')
+        
         return {
             "message": "Reservation updated successfully!",
             "parking_cost": reservation.parking_cost
