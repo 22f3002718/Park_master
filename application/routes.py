@@ -39,6 +39,20 @@ def user_home():
     })
 
 
+
+@app.route('/api/verify-token', methods=['GET'])
+@token_required
+def verify_token():
+    """Verify if the provided token is valid."""
+    user = request.current_user
+    return jsonify({
+        "valid": True,
+        "user_id": user.id,
+        "username": user.username,
+        "roles": request.user_payload.get('roles', [])
+    }), 200
+
+
 @app.route('/api/login', methods=['POST'])
 def user_login():
     body = request.get_json()
