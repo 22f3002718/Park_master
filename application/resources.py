@@ -185,8 +185,9 @@ class ParkingLotApi(Resource):
         db.session.delete(lot)
         db.session.commit()
         
-        # Clear cache
+        # Clear caches
         cache.delete('parking_summary_admin')
+        cache.delete('parking_lots_all')
         
         return {"message": "Parking lot deleted successfully!"}, 200
 
