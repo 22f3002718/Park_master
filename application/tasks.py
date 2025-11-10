@@ -11,7 +11,10 @@ import requests
 
 @shared_task(ignore_results=False, name="download_csv_report")
 def csv_report(user_id):
-    """Generate CSV report of user's parking history."""
+    """
+    Generate CSV report of user's parking history.
+    Sends notification email when complete.
+    """
     user = User.query.get(user_id)
     if not user:
         return f"User with ID {user_id} not found."
@@ -25,6 +28,7 @@ def csv_report(user_id):
         writer.writerow(['Reservation ID', 'Parking Lot', 'Spot Number', 'Address',
                          'Parking Time', 'Leaving Time', 'Duration (hours)', 'Cost', 'Status', 'Remarks'])
 
+        reservation_count = 0
         for reservation in user.reservations:
             spot = ParkingSpot.query.get(reservation.spot_id)
             lot = ParkingLot.query.get(spot.parking_lot_id) if spot else None
@@ -49,6 +53,30 @@ def csv_report(user_id):
                 reservation.status,
                 reservation.remarks or ''
             ])
+            reservation_count += 1
+
+    # Send notification email
+    try:
+        email_message = f"""Hi {user.username},
+
+Your parking history CSV export is ready!
+
+Total records exported: {reservation_count}
+File: {csv_file_name}
+
+You can download it from the dashboard.
+
+Best regards,
+ParkMaster Team"""
+
+        send_email(
+            user.email,
+            subject="Your Parking History CSV Export is Ready! 📊",
+            message=email_message,
+            content="plain"
+        )
+    except Exception as e:
+        print(f"Failed to send CSV notification email to {user.username}: {e}")
 
     return csv_file_name
 
