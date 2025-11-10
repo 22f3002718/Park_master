@@ -30,7 +30,12 @@ class ParkingLotApi(Resource):
     @token_required
     @roles_accepted_jwt('admin', 'user')
     def get(self):
-        """Get all parking lots."""
+        """Get all parking lots with caching."""
+        # Try to get from cache first
+        cached_lots = cache.get('parking_lots_all')
+        if cached_lots:
+            return cached_lots
+        
         parking_lots = ParkingLot.query.all()
         lots_json = []
 
@@ -52,6 +57,8 @@ class ParkingLotApi(Resource):
             })
 
         if lots_json:
+            # Cache for 2 minutes (120 seconds)
+            cache.set('parking_lots_all', lots_json, timeout=120)
             return lots_json
         return {"message": "No parking lots found"}, 404
 
