@@ -198,8 +198,16 @@ class ParkingSpotApi(Resource):
     @token_required
     @roles_accepted_jwt('admin', 'user')
     def get(self):
-        """Get parking spots, optionally filtered by lot_id."""
+        """Get parking spots, optionally filtered by lot_id with caching."""
         lot_id = request.args.get('lot_id', type=int)
+        
+        # Create cache key based on lot_id
+        cache_key = f'parking_spots_lot_{lot_id}' if lot_id else 'parking_spots_all'
+        
+        # Try to get from cache
+        cached_spots = cache.get(cache_key)
+        if cached_spots:
+            return cached_spots
         
         if lot_id:
             spots = ParkingSpot.query.filter_by(parking_lot_id=lot_id).all()
@@ -217,6 +225,9 @@ class ParkingSpotApi(Resource):
                 "status": spot.status
             })
 
+        # Cache for 1 minute (60 seconds) since spot status changes frequently
+        cache.set(cache_key, spots_json, timeout=60)
+        
         return spots_json
 
 
