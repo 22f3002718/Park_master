@@ -119,14 +119,29 @@ export default {
     },
 
     logoutUser() {
+      // Clear all local storage
       localStorage.clear();
       this.isLoggedIn = false;
       this.isAdmin = false;
+      
+      // Navigate to login
       this.$router.push("/login");
+      
+      // Prevent back button after logout
+      setTimeout(() => {
+        window.history.pushState(null, "", window.location.href);
+        window.addEventListener('popstate', this.preventBack);
+      }, 100);
+    },
+    
+    preventBack() {
       window.history.pushState(null, "", window.location.href);
-      window.onpopstate = function () {
-        window.history.go(1);
-      };
     }
+  },
+  
+  beforeDestroy() {
+    // Clean up event listener
+    window.removeEventListener('popstate', this.preventBack);
+  }
   }
 };
