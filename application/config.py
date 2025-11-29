@@ -5,7 +5,7 @@ class Config():
 
 class LocalDevelopmentConfig(Config):  # inheriting the config class
     # database configuration
-    SQLALCHEMY_DATABASE_URI = "sqlite:///parkmaster.sqlite3"
+    SQLALCHEMY_DATABASE_URI = "sqlite:///reservepark.sqlite3"
     DEBUG = True   # overriding the variable DEBUG
 
     # security configurations
@@ -16,7 +16,7 @@ class LocalDevelopmentConfig(Config):  # inheriting the config class
     SECURITY_TOKEN_AUTHENTICATION_HEADER = "authentication-token"  # it is a key for authentication token in postman
     
     # Google Chat Webhook Configuration
-    GOOGLE_CHAT_WEBHOOK_URL = "https://chat.googleapis.com/v1/spaces/YOUR_SPACE/messages?key=YOUR_KEY&token=YOUR_TOKEN"
+    GOOGLE_CHAT_WEBHOOK_URL = "https://chat.googleapis.com/v1/spaces/AAQA-C5sZ_c/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=7OvclJ0BYVAFz47Ts0gwPpi9BWXpUiG92gPEP5BsvDE"
     
     # Daily Reminder Configuration
     DAILY_REMINDER_HOUR = 18  # 6 PM

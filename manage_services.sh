@@ -3,7 +3,9 @@
 # ParkMaster Service Management Script
 # This script helps you easily manage all ParkMaster services
 
-APP_DIR="/app"
+# Set APP_DIR to the directory containing this script so the script works
+# whether it's run from the project root or elsewhere.
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REDIS_PID="/tmp/redis.pid"
 
 # Color codes for output
@@ -64,7 +66,7 @@ stop_redis() {
 start_flask() {
     print_status "Starting Flask application..."
     cd $APP_DIR
-    nohup python3 app.py > /tmp/flask.log 2>&1 &
+    nohup bash -c "source venv/bin/activate && python3 app.py" > /tmp/flask.log 2>&1 &
     echo $! > /tmp/flask.pid
     sleep 2
     if pgrep -F /tmp/flask.pid > /dev/null; then
@@ -96,7 +98,7 @@ stop_flask() {
 start_celery_worker() {
     print_status "Starting Celery Worker..."
     cd $APP_DIR
-    nohup celery -A app.celery worker --loglevel=info > /tmp/celery_worker.log 2>&1 &
+    nohup bash -c "source venv/bin/activate && celery -A app.celery worker --loglevel=info" > /tmp/celery_worker.log 2>&1 &
     echo $! > /tmp/celery_worker.pid
     sleep 2
     if pgrep -F /tmp/celery_worker.pid > /dev/null; then
@@ -130,7 +132,7 @@ stop_celery_worker() {
 start_celery_beat() {
     print_status "Starting Celery Beat..."
     cd $APP_DIR
-    nohup celery -A app.celery beat --loglevel=info > /tmp/celery_beat.log 2>&1 &
+    nohup bash -c "source venv/bin/activate && celery -A app.celery beat --loglevel=info" > /tmp/celery_beat.log 2>&1 &
     echo $! > /tmp/celery_beat.pid
     sleep 2
     if pgrep -F /tmp/celery_beat.pid > /dev/null; then
@@ -160,36 +162,7 @@ stop_celery_beat() {
     fi
 }
 
-# Function to start SMTP debug server
-start_smtp() {
-    print_status "Starting SMTP Debug Server..."
-    nohup python3 -m smtpd -n -c DebuggingServer localhost:1025 > /tmp/smtp.log 2>&1 &
-    echo $! > /tmp/smtp.pid
-    sleep 1
-    if pgrep -F /tmp/smtp.pid > /dev/null; then
-        print_status "SMTP Debug Server started (PID: $(cat /tmp/smtp.pid))"
-    else
-        print_error "Failed to start SMTP Debug Server"
-    fi
-}
 
-# Function to stop SMTP debug server
-stop_smtp() {
-    if [ -f /tmp/smtp.pid ]; then
-        PID=$(cat /tmp/smtp.pid)
-        if ps -p $PID > /dev/null; then
-            print_status "Stopping SMTP Debug Server (PID: $PID)..."
-            kill $PID
-            rm /tmp/smtp.pid
-            print_status "SMTP Debug Server stopped"
-        else
-            print_warning "SMTP Debug Server is not running"
-            rm /tmp/smtp.pid
-        fi
-    else
-        print_warning "SMTP PID file not found"
-    fi
-}
 
 # Function to show status of all services
 show_status() {
@@ -227,13 +200,6 @@ show_status() {
         echo -e "${RED}✗${NC} Celery Beat: Stopped"
     fi
     
-    # SMTP status
-    if [ -f /tmp/smtp.pid ] && pgrep -F /tmp/smtp.pid > /dev/null; then
-        echo -e "${GREEN}✓${NC} SMTP Debug Server: Running (PID: $(cat /tmp/smtp.pid))"
-    else
-        echo -e "${RED}✗${NC} SMTP Debug Server: Stopped"
-    fi
-    
     echo ""
     echo "======================================"
     echo ""
@@ -249,7 +215,6 @@ case "$1" in
         start_flask
         start_celery_worker
         start_celery_beat
-        start_smtp
         echo ""
         print_status "All services started!"
         show_status
@@ -261,7 +226,6 @@ case "$1" in
         echo ""
         print_status "Stopping all ParkMaster services..."
         echo ""
-        stop_smtp
         stop_celery_beat
         stop_celery_worker
         stop_flask
@@ -309,14 +273,6 @@ case "$1" in
         stop_celery_worker
         ;;
     
-    start-smtp)
-        start_smtp
-        ;;
-    
-    stop-smtp)
-        stop_smtp
-        ;;
-    
     logs)
         echo ""
         echo "======================================"
@@ -354,8 +310,6 @@ case "$1" in
         echo "  stop-flask     - Stop Flask only"
         echo "  start-celery   - Start Celery Worker and Beat"
         echo "  stop-celery    - Stop Celery Worker and Beat"
-        echo "  start-smtp     - Start SMTP Debug Server"
-        echo "  stop-smtp      - Stop SMTP Debug Server"
         echo ""
         exit 1
         ;;

@@ -6,10 +6,11 @@ from application.config import LocalDevelopmentConfig
 from flask_security import Security, SQLAlchemyUserDatastore #these are kind of APIs
 from flask_security import hash_password
 from werkzeug.security import generate_password_hash 
-from datetime import date
+from datetime import date, datetime, timezone
 from application.celery_init import celery_init_app
 from celery.schedules import crontab  # scheduler of celery that makes custom schedules
 from application.cache_init import cache  # instead of importing from resources.py
+from application.utils import send_google_chat_message
 
 
 
@@ -40,6 +41,26 @@ app=create_app()
 
 celery=celery_init_app(app) # from celery_init.py
 celery.autodiscover_tasks() # this will help crontab to automatically discover all the tasks in the tasks.py file
+
+
+def send_startup_welcome_message():
+    """Send a Google Chat notification when the Flask server boots up."""
+    environment = "Development" if app.config.get("DEBUG") else "Production"
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    message = (
+        "🚗 ReservePark server is live!\n\n"
+        f"Environment: {environment}\n"
+        f"Start time: {timestamp}\n\n"
+        "Active services:\n"
+        "- Flask REST API and dashboard\n"
+        "- Celery schedules (daily reminders, monthly reports)\n"
+        "- Redis cache ready for allocations\n\n"
+        "Happy parking and smooth operations!"
+    )
+    if send_google_chat_message(message):
+        app.logger.info("Sent startup notification to Google Chat.")
+    else:
+        app.logger.info("Google Chat startup notification skipped or failed.")
 
 # to insert pre existing records so that ot comfirms the implementation of flask security for RBAC
 with app.app_context(): # creating context of the app whenever doing database operations
@@ -86,4 +107,5 @@ def setup_periodic_tasks(sender, **kwargs):
 
 
 if __name__=="__main__":
+    send_startup_welcome_message()
     app.run()

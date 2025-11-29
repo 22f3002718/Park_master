@@ -143,5 +143,4 @@ export default {
     // Clean up event listener
     window.removeEventListener('popstate', this.preventBack);
   }
-  }
 };

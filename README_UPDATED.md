@@ -1,4 +1,4 @@
-# ParkMaster - Vehicle Parking Management System
+# ReservePark - Vehicle Parking Management System
 
 A comprehensive, production-ready parking management application with JWT authentication, background jobs, caching, and real-time notifications.
 

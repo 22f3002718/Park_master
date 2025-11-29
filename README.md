@@ -1,8 +1,8 @@
-# ParkMaster - Vehicle Parking Management System
+# ReservePark - Vehicle Parking Management System
 
 ## Project Overview
 
-ParkMaster is a comprehensive vehicle parking management application built for IITM (Indian Institute of Technology Madras) coursework. The system allows administrators to manage multiple parking lots while enabling users to reserve, occupy, and release parking spots seamlessly.
+ReservePark is a comprehensive vehicle parking management application built for IITM (Indian Institute of Technology Madras) coursework. The system allows administrators to manage multiple parking lots while enabling users to reserve, occupy, and release parking spots seamlessly.
 
 ### Key Features
 
@@ -106,7 +106,7 @@ ParkMaster is a comprehensive vehicle parking management application built for I
 ├── requirements.txt            # Python dependencies
 ├── celery_config.py            # Celery configuration
 ├── instance/                   # Database files (SQLite)
-│   └── parkmaster.sqlite3
+│   └── reservepark.sqlite3
 ├── application/                # Application package
 │   ├── config.py              # Configuration settings
 │   ├── database.py            # Database initialization
@@ -175,7 +175,7 @@ python app.py
 ```
 
 This will:
-- Create `parkmaster.sqlite3` database
+- Create `reservepark.sqlite3` database
 - Initialize all tables
 - Create default admin user
 - Create default regular user
@@ -375,7 +375,7 @@ monthly_report.delay()
 
 ### Application Config (`application/config.py`):
 ```python
-SQLALCHEMY_DATABASE_URI = "sqlite:///parkmaster.sqlite3"
+SQLALCHEMY_DATABASE_URI = "sqlite:///reservepark.sqlite3"
 SECRET_KEY = "this-is-secretkey"
 SECURITY_PASSWORD_HASH = "bcrypt"
 CACHE_TYPE = 'RedisCache'
@@ -391,7 +391,7 @@ CACHE_REDIS_PORT = 6379
 ### Email Config (`application/mail.py`):
 - SMTP Host: localhost
 - SMTP Port: 1025 (MailHog)
-- Sender: parkmaster@donotreply.in
+- Sender: reservepark@donotreply.in
 
 ---
 
@@ -409,7 +409,7 @@ sudo systemctl start redis
 ### Issue: Database Not Found
 ```bash
 # Delete old database and recreate
-rm instance/parkmaster.sqlite3
+rm instance/reservepark.sqlite3
 python app.py
 ```
 

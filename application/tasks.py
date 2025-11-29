@@ -4,9 +4,8 @@ import datetime
 import csv
 from application.models import User, Reservation, ParkingLot, ParkingSpot
 from flask import current_app
-from .utils import format_report
+from .utils import format_report, send_google_chat_message
 from .mail import send_email
-import requests
 
 
 @shared_task(ignore_results=False, name="download_csv_report")
@@ -150,7 +149,6 @@ def daily_parking_reminder():
     from flask import current_app
     
     # Get configuration
-    webhook_url = current_app.config.get('GOOGLE_CHAT_WEBHOOK_URL', '')
     inactivity_threshold = current_app.config.get('INACTIVITY_DAYS_THRESHOLD', 2)
     
     # Calculate cutoff date for inactivity
@@ -212,17 +210,11 @@ Best regards,
 ParkMaster Team"""
 
         # Send via Google Chat webhook (if configured)
-        if webhook_url and webhook_url != "https://chat.googleapis.com/v1/spaces/YOUR_SPACE/messages?key=YOUR_KEY&token=YOUR_TOKEN":
-            try:
-                response = requests.post(
-                    webhook_url,
-                    headers={"Content-Type": "application/json"},
-                    json={"text": text}
-                )
-                if response.status_code == 200:
-                    reminders_sent += 1
-            except Exception as e:
-                print(f"Failed to send Google Chat reminder to {user.username}: {e}")
+        try:
+            if send_google_chat_message(text):
+                reminders_sent += 1
+        except Exception as e:
+            print(f"Failed to send Google Chat reminder to {user.username}: {e}")
         
         # Also send email
         try:

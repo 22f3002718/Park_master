@@ -1,5 +1,5 @@
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 from flask import request, jsonify, current_app
 from application.models import User
@@ -12,8 +12,8 @@ def generate_token(user):
         'email': user.email,
         'username': user.username,
         'roles': [role.name for role in user.roles],
-        'exp': datetime.utcnow() + timedelta(days=7),  # Token expires in 7 days
-        'iat': datetime.utcnow()
+        'exp': datetime.now(timezone.utc) + timedelta(days=7),  # Token expires in 7 days
+        'iat': datetime.now(timezone.utc)
     }
     token = jwt.encode(payload, current_app.config['SECRET_KEY'], algorithm='HS256')
     # PyJWT 2.x returns a string directly, but handle both cases

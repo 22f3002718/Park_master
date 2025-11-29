@@ -172,6 +172,17 @@ export default {
         : '/api/parking_lots';
       
       const method = this.isEditMode ? 'PUT' : 'POST';
+      
+      // Convert string numbers to actual numbers
+      const payload = {
+        prime_location_name: this.formData.prime_location_name,
+        address: this.formData.address,
+        pin_code: this.formData.pin_code,
+        price_per_hour: parseFloat(this.formData.price_per_hour),
+        number_of_spots: parseInt(this.formData.number_of_spots)
+      };
+
+      console.log('Sending payload:', payload);
 
       fetch(url, {
         method: method,
@@ -179,10 +190,11 @@ export default {
           'Content-Type': 'application/json',
           'authentication-token': localStorage.getItem('auth_token')
         },
-        body: JSON.stringify(this.formData)
+        body: JSON.stringify(payload)
       })
       .then(res => res.json())
       .then(data => {
+        console.log('Response:', data);
         if (data.message) {
           if (data.message.includes('successfully')) {
             bootstrap.Modal.getInstance(document.getElementById('lotModal')).hide();

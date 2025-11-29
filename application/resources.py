@@ -72,19 +72,23 @@ class ParkingLotApi(Resource):
             if not data or not data.get("prime_location_name") or not data.get("number_of_spots"):
                 return {"message": "Required fields missing"}, 400
 
+            # Convert to proper types
+            number_of_spots = int(data["number_of_spots"])
+            price_per_hour = float(data.get("price_per_hour", 0.0))
+            
             # Create parking lot
             parking_lot = ParkingLot(
                 prime_location_name=data["prime_location_name"],
                 address=data.get("address", ""),
                 pin_code=data.get("pin_code", ""),
-                price_per_hour=data.get("price_per_hour", 0.0),
-                number_of_spots=data["number_of_spots"]
+                price_per_hour=price_per_hour,
+                number_of_spots=number_of_spots
             )
             db.session.add(parking_lot)
             db.session.flush()  # Get the lot ID
 
             # Create parking spots for this lot
-            for spot_num in range(1, data["number_of_spots"] + 1):
+            for spot_num in range(1, number_of_spots + 1):
                 spot = ParkingSpot(
                     spot_number=spot_num,
                     parking_lot_id=parking_lot.id,
